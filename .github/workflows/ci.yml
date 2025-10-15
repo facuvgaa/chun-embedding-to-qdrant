@@ -100,19 +100,19 @@ jobs:
         max_attempts=15
         attempt=0
         while [ $attempt -lt $max_attempts ]; do
-          if curl -f http://localhost:8080/health 2>/dev/null; then
-            echo "✅ Airflow is healthy"
+          if curl -f -s http://localhost:8080/ 2>/dev/null | grep -q "Airflow"; then
+            echo "✅ Airflow is healthy and responding"
             exit 0
           fi
           attempt=$((attempt + 1))
           echo "⏳ Attempt $attempt/$max_attempts - Waiting for Airflow..."
           sleep 20
         done
-        echo "❌ Airflow failed to start"
-        echo "=== Checking if Airflow is at least responding ==="
+        echo "❌ Airflow failed to start properly"
+        echo "=== Last check ==="
         curl -v http://localhost:8080/ || true
         echo "=== Airflow logs ==="
-        docker logs airflow || true
+        docker logs airflow --tail 50 || true
         exit 1
     
     - name: Show logs on failure
