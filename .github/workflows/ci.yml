@@ -86,12 +86,12 @@ jobs:
     
     - name: Check Qdrant health
       run: |
-        curl -f http://localhost:6333/health || exit 1
+        curl -f http://localhost:6333/healthz || exit 1
         echo "✅ Qdrant is healthy"
     
     - name: Check Airflow health
       run: |
-        max_attempts=10
+        max_attempts=15
         attempt=0
         while [ $attempt -lt $max_attempts ]; do
           if curl -f http://localhost:8080/health 2>/dev/null; then
@@ -100,10 +100,13 @@ jobs:
           fi
           attempt=$((attempt + 1))
           echo "⏳ Attempt $attempt/$max_attempts - Waiting for Airflow..."
-          sleep 15
+          sleep 20
         done
         echo "❌ Airflow failed to start"
-        docker logs airflow
+        echo "=== Checking if Airflow is at least responding ==="
+        curl -v http://localhost:8080/ || true
+        echo "=== Airflow logs ==="
+        docker logs airflow || true
         exit 1
     
     - name: Show logs on failure
