@@ -1,0 +1,9 @@
+FROM apache/airflow:slim-3.0.4rc2-python3.12
+
+# 1️⃣ Instalá torch 2.3.1 CPU (versión que necesita embedding-flow)
+RUN pip install --no-cache-dir torch==2.3.1 torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# 2️⃣ Instalá tus librerías sin reinstalar torch
+RUN pip install --no-cache-dir pdf-chunk-flow embedding-flow --no-deps && \
+    pip install --no-cache-dir sentence-transformers transformers qdrant-client requests pypdf pandas pyarrow python-dotenv
+

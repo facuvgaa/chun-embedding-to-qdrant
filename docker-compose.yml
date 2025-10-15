@@ -1,0 +1,39 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - 6333:6333
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__AUTH__API_KEY=secret
+    restart: always
+  
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: airflow
+    user: "50000:0"
+    ports:
+      - 8080:8080
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./airflow_data/airflow.db:/opt/airflow/airflow.db
+      - ./install_and_start.sh:/install_and_start.sh
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=True
+      - AIRFLOW__CORE__DAGS_FOLDER=/opt/airflow/dags
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=secret
+      - QDRANT_COLLECTION=embeddings_collection
+      - VECTOR_SIZE=768
+    command: bash /install_and_start.sh
+
+volumes:
+  qdrant_data:
+  airflow_data:
+
