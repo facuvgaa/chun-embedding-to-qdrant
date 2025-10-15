@@ -78,11 +78,17 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
+    - name: Prepare directories
+      run: |
+        mkdir -p airflow_data
+        touch airflow_data/airflow.db
+        chmod 666 airflow_data/airflow.db
+    
     - name: Start services
       run: |
         docker compose up -d
         echo "⏳ Waiting for services to be ready..."
-        sleep 30
+        sleep 60
     
     - name: Check Qdrant health
       run: |
